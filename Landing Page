@@ -1,0 +1,436 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { Shield, Target, Users, Zap, CheckCircle2, ArrowRight, ChevronRight, Menu, X, Code, Lock } from 'lucide-react';
+
+// --- DATA ---
+const servicesData = [
+  {
+    category: "Strategic Software Consultation",
+    items: [
+      { id: 'needs', title: "Needs Assessment", description: "We dive deep into your current operations to understand your unique business processes, pain points, and long-term objectives. This forms the bedrock of your digital transformation." },
+      { id: 'roadmap', title: "Technology Roadmap Development", description: "Based on our findings, we craft a tailored strategy outlining the optimal technological path to achieve your goals, identifying key areas for improvement and innovation." },
+      { id: 'audit', title: "System Audit & Performance Review", description: "We meticulously analyze your existing software, identifying inefficiencies, bottlenecks, security vulnerabilities, and areas for performance enhancement." },
+      { id: 'vendor', title: "Vendor & Solution Evaluation", description: "Impartial advice on selecting the right off-the-shelf solutions or custom development approaches to fit your specific requirements and budget." }
+    ]
+  },
+  {
+    category: "Software Improvement & Modernization",
+    items: [
+      { id: 'perf', title: "Performance Optimization", description: "Boost the speed, responsiveness, and reliability of your applications, ensuring a seamless user experience that scales with your business." },
+      { id: 'feat', title: "Feature Enhancement & Expansion", description: "Integrate new functionalities, refine existing features, and adapt your software to meet evolving market demands and user expectations." },
+      { id: 'legacy', title: "Legacy System Modernization", description: "Breathe new life into outdated systems by upgrading technologies, refactoring code, and migrating to more robust, scalable architectures." },
+      { id: 'scale', title: "Scalability & Security Upgrades", description: "Prepare your software for future growth and safeguard your data with enhanced scalability solutions and robust security protocols." },
+      { id: 'ux', title: "User Experience (UX) Refinement", description: "Improve usability and engagement with intuitive interfaces and streamlined workflows, leading to higher productivity and user satisfaction." },
+      { id: 'integ', title: "Integration Services", description: "Connect disparate systems, APIs, and databases to create a unified, harmonious digital environment that eliminates data silos." }
+    ]
+  }
+];
+
+// --- CUSTOM HOOKS & COMPONENTS ---
+const useIntersectionObserver = (options) => {
+  const [isIntersecting, setIsIntersecting] = useState(false);
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setIsIntersecting(true);
+        observer.unobserve(entry.target);
+      }
+    }, options);
+
+    if (ref.current) {
+      observer.observe(ref.current);
+    }
+
+    return () => {
+      if (ref.current) observer.unobserve(ref.current);
+    };
+  }, [options]);
+
+  return [ref, isIntersecting];
+};
+
+const FadeInSection = ({ children, delay = 0, className = "" }) => {
+  const [ref, isVisible] = useIntersectionObserver({ threshold: 0.1 });
+  return (
+    <div
+      ref={ref}
+      className={`transition-all duration-1000 ease-out ${
+        isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-12"
+      } ${className}`}
+      style={{ transitionDelay: `${delay}ms` }}
+    >
+      {children}
+    </div>
+  );
+};
+
+// --- MAIN APP COMPONENT ---
+export default function App() {
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activeService, setActiveService] = useState(servicesData[0].items[0]);
+  const [isTransitioning, setIsTransitioning] = useState(false);
+
+  // Handle scroll for navbar
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 50);
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const handleServiceClick = (service) => {
+    if (activeService.id === service.id) return;
+    setIsTransitioning(true);
+    setTimeout(() => {
+      setActiveService(service);
+      setIsTransitioning(false);
+    }, 300); // matches fade out duration
+  };
+
+  return (
+    <div className="font-sans text-[#3A3530] bg-[#F4F1EA] min-h-screen selection:bg-[#A4804A] selection:text-white">
+      {/* --- STYLES FOR FONTS & CUSTOM ANIMATIONS --- */}
+      <style dangerouslySetInnerHTML={{__html: `
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap');
+        .font-serif { font-family: 'Playfair Display', serif; }
+        .font-sans { font-family: 'Inter', sans-serif; }
+        
+        .hero-bg {
+          background-color: #121514;
+          background-image: radial-gradient(circle at top right, #1F2824 0%, #121514 60%);
+        }
+        
+        .glass-panel {
+          background: rgba(244, 241, 234, 0.95);
+          backdrop-filter: blur(10px);
+          border: 1px solid rgba(197, 160, 89, 0.2);
+        }
+        
+        .gold-gradient-text {
+          background: linear-gradient(to right, #D4AF37, #AA7C2A);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+        }
+
+        .service-active-indicator {
+          transition: all 0.3s ease-in-out;
+        }
+      `}} />
+
+      {/* --- NAVBAR --- */}
+      <nav className={`fixed w-full z-50 transition-all duration-300 ${isScrolled ? 'bg-[#121514]/95 backdrop-blur-md shadow-lg py-3' : 'bg-transparent py-6'}`}>
+        <div className="max-w-7xl mx-auto px-6 md:px-12 flex justify-between items-center">
+          <div className="flex items-center gap-3 cursor-pointer">
+            {/* Logo placeholder - using text to simulate the uploaded logo presence if image fails, but pointing to the file */}
+            <img src="1 Main Logo.jpg" alt="OCP Logo" className="h-10 w-10 md:h-12 md:w-12 rounded-full object-cover border border-[#D4AF37]/30" onError={(e) => {e.target.style.display='none'}} />
+            <div>
+              <span className={`font-serif font-bold text-xl tracking-wide ${isScrolled ? 'text-[#F4F1EA]' : 'text-white'}`}>OBSIDIAN CITADEL</span>
+            </div>
+          </div>
+
+          {/* Desktop Nav */}
+          <div className="hidden md:flex items-center space-x-8">
+            <a href="#about" className={`text-sm tracking-widest uppercase transition-colors ${isScrolled ? 'text-gray-300 hover:text-[#D4AF37]' : 'text-gray-300 hover:text-white'}`}>Heritage</a>
+            <a href="#services" className={`text-sm tracking-widest uppercase transition-colors ${isScrolled ? 'text-gray-300 hover:text-[#D4AF37]' : 'text-gray-300 hover:text-white'}`}>Services</a>
+            <a href="#process" className={`text-sm tracking-widest uppercase transition-colors ${isScrolled ? 'text-gray-300 hover:text-[#D4AF37]' : 'text-gray-300 hover:text-white'}`}>Process</a>
+            <button className="bg-[#D4AF37] hover:bg-[#AA7C2A] text-[#121514] font-semibold px-6 py-2.5 rounded-sm transition-all duration-300 text-sm tracking-wide">
+              Initiate Consult
+            </button>
+          </div>
+
+          {/* Mobile Menu Toggle */}
+          <button className="md:hidden text-[#D4AF37]" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+            {mobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
+          </button>
+        </div>
+
+        {/* Mobile Dropdown */}
+        {mobileMenuOpen && (
+          <div className="md:hidden absolute top-full left-0 w-full bg-[#1A1F1C] border-t border-[#D4AF37]/20 shadow-2xl flex flex-col items-center py-6 space-y-6">
+            <a href="#about" onClick={() => setMobileMenuOpen(false)} className="text-gray-300 hover:text-[#D4AF37] tracking-widest uppercase text-sm">Heritage</a>
+            <a href="#services" onClick={() => setMobileMenuOpen(false)} className="text-gray-300 hover:text-[#D4AF37] tracking-widest uppercase text-sm">Services</a>
+            <a href="#process" onClick={() => setMobileMenuOpen(false)} className="text-gray-300 hover:text-[#D4AF37] tracking-widest uppercase text-sm">Process</a>
+            <button className="bg-[#D4AF37] text-[#121514] font-semibold px-8 py-3 rounded-sm w-11/12">
+              Initiate Consult
+            </button>
+          </div>
+        )}
+      </nav>
+
+      {/* --- HERO SECTION --- */}
+      <section className="relative pt-32 pb-20 md:pt-48 md:pb-32 hero-bg overflow-hidden flex items-center min-h-[90vh]">
+        {/* Subtle background abstract elements */}
+        <div className="absolute top-0 left-0 w-full h-full overflow-hidden z-0 opacity-20">
+            <div className="absolute -top-[20%] -right-[10%] w-[50%] h-[50%] rounded-full bg-[#2C423F] blur-[120px]"></div>
+            <div className="absolute bottom-[10%] -left-[10%] w-[40%] h-[40%] rounded-full bg-[#AA7C2A] blur-[150px]"></div>
+        </div>
+
+        <div className="max-w-7xl mx-auto px-6 md:px-12 relative z-10 w-full">
+          <div className="grid md:grid-cols-2 gap-12 items-center">
+            
+            <FadeInSection>
+              <div className="space-y-6">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#D4AF37]/30 bg-[#D4AF37]/10 text-[#D4AF37] text-xs font-semibold tracking-widest uppercase mb-4">
+                  <Shield size={14} /> Technology Consulting & Evolution
+                </div>
+                <h1 className="font-serif text-5xl md:text-7xl font-bold text-white leading-tight">
+                  Empowering <br />
+                  <span className="gold-gradient-text">Tomorrow's</span><br />
+                  Digital Landscape.
+                </h1>
+                <p className="text-lg md:text-xl text-gray-400 font-light max-w-lg leading-relaxed">
+                  We transform ambitious ideas into tangible digital realities. Built on integrity, precision, and resilience.
+                </p>
+                <div className="flex flex-col sm:flex-row gap-4 pt-4">
+                  <button className="bg-[#D4AF37] hover:bg-[#AA7C2A] text-[#121514] font-semibold px-8 py-4 rounded-sm transition-all duration-300 flex items-center justify-center gap-2 group">
+                    Explore Services <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
+                  </button>
+                  <button className="border border-gray-600 hover:border-[#D4AF37] text-white px-8 py-4 rounded-sm transition-all duration-300 bg-white/5 hover:bg-white/10">
+                    Our Heritage
+                  </button>
+                </div>
+              </div>
+            </FadeInSection>
+
+            <FadeInSection delay={200} className="hidden md:flex justify-center relative">
+              <div className="relative w-full max-w-md aspect-square rounded-full border border-[#D4AF37]/20 flex items-center justify-center p-8">
+                 <div className="absolute inset-0 rounded-full border border-dashed border-[#4A5D54] animate-[spin_60s_linear_infinite]"></div>
+                 {/* Prominent display of the logo */}
+                 <img src="1 Main Logo.jpg" alt="Obsidian Citadel Protocol Shield" className="rounded-full shadow-2xl z-10 w-full h-full object-cover border-4 border-[#1F2824]" />
+              </div>
+            </FadeInSection>
+
+          </div>
+        </div>
+      </section>
+
+      {/* --- WHO WE ARE / HERITAGE --- */}
+      <section id="about" className="py-24 bg-[#F4F1EA] relative">
+        <div className="max-w-7xl mx-auto px-6 md:px-12">
+          
+          <FadeInSection>
+            <div className="text-center max-w-3xl mx-auto mb-16">
+              <h2 className="font-serif text-4xl md:text-5xl font-bold text-[#121514] mb-6">Forge Strength. Drive Innovation.</h2>
+              <p className="text-lg text-[#5A534A] leading-relaxed">
+                Obsidian Citadel Protocol (OCP) is a pioneering technology firm built on the foundational strengths of <strong className="text-[#121514] font-semibold">veteran leadership</strong> and <strong className="text-[#121514] font-semibold">Native American heritage</strong>. We develop cutting-edge solutions to address the complex challenges of the digital age.
+              </p>
+            </div>
+          </FadeInSection>
+
+          <div className="grid md:grid-cols-2 gap-8 md:gap-12 mt-12">
+            <FadeInSection delay={100}>
+              <div className="bg-white p-10 rounded-xl shadow-sm border border-[#E8E4D9] h-full relative overflow-hidden group">
+                <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity">
+                  <Shield size={120} />
+                </div>
+                <Shield className="text-[#2C423F] mb-6" size={40} />
+                <h3 className="font-serif text-2xl font-bold text-[#121514] mb-4">The Citadel: Strength & Security</h3>
+                <p className="text-[#5A534A] leading-relaxed mb-6">
+                  Forged through the discipline and resilience of military service. Our "Citadel" represents the unwavering strength and protection we embed in every solution. We build digital infrastructures that withstand the test of time and threat.
+                </p>
+                <ul className="space-y-3">
+                  {['Integrity & Precision', 'Resilience & Strength', 'Secure Infrastructure'].map((item, i) => (
+                    <li key={i} className="flex items-center gap-3 text-sm font-medium text-[#3A3530]">
+                      <CheckCircle2 size={16} className="text-[#D4AF37]" /> {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </FadeInSection>
+
+            <FadeInSection delay={300}>
+              <div className="bg-white p-10 rounded-xl shadow-sm border border-[#E8E4D9] h-full relative overflow-hidden group">
+                <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity">
+                  <Target size={120} />
+                </div>
+                <Users className="text-[#AA7C2A] mb-6" size={40} />
+                <h3 className="font-serif text-2xl font-bold text-[#121514] mb-4">The Obsidian: Sharpness & Clarity</h3>
+                <p className="text-[#5A534A] leading-relaxed mb-6">
+                  Grounded in the rich, enduring wisdom of Native traditions. "Obsidian" symbolizes the transformative power of our innovative approach. We approach technology with a deep understanding of community needs and sustainable growth.
+                </p>
+                <ul className="space-y-3">
+                  {['Deep Community Understanding', 'Transformative Innovation', 'Diverse & Inclusive Environment'].map((item, i) => (
+                    <li key={i} className="flex items-center gap-3 text-sm font-medium text-[#3A3530]">
+                      <CheckCircle2 size={16} className="text-[#2C423F]" /> {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </FadeInSection>
+          </div>
+        </div>
+      </section>
+
+      {/* --- SERVICES / INTERACTIVE EXPLORER --- */}
+      <section id="services" className="py-24 bg-[#1F2824] text-[#F4F1EA] relative">
+        <div className="max-w-7xl mx-auto px-6 md:px-12">
+          
+          <FadeInSection>
+            <div className="mb-16 md:flex justify-between items-end border-b border-[#4A5D54] pb-8">
+              <div className="max-w-2xl">
+                <h2 className="font-serif text-4xl md:text-5xl font-bold text-white mb-6">Consultation & Evolution</h2>
+                <p className="text-[#A2B1A8] text-lg">
+                  In today's dynamic landscape, staying ahead means continuously refining your technological edge. Explore our blended service model below.
+                </p>
+              </div>
+              <div className="mt-6 md:mt-0 text-[#D4AF37] font-semibold flex items-center gap-2">
+                <Lock size={18} /> Enterprise-Grade Security Standard
+              </div>
+            </div>
+          </FadeInSection>
+
+          <div className="grid lg:grid-cols-12 gap-8 lg:gap-16">
+            
+            {/* Left Column: Navigation */}
+            <div className="lg:col-span-5 space-y-8">
+              {servicesData.map((category, catIdx) => (
+                <FadeInSection key={catIdx} delay={catIdx * 100}>
+                  <div className="mb-8">
+                    <h3 className="text-xs uppercase tracking-widest text-[#D4AF37] font-bold mb-4 flex items-center gap-2">
+                      {catIdx === 0 ? <Target size={14}/> : <Code size={14}/>} {category.category}
+                    </h3>
+                    <div className="flex flex-col space-y-2">
+                      {category.items.map((service) => {
+                        const isActive = activeService.id === service.id;
+                        return (
+                          <button
+                            key={service.id}
+                            onClick={() => handleServiceClick(service)}
+                            className={`text-left w-full py-4 px-6 rounded-lg transition-all duration-300 relative overflow-hidden group border ${
+                              isActive 
+                                ? 'bg-[#2C423F] border-[#4A5D54] shadow-lg' 
+                                : 'bg-transparent border-transparent hover:bg-[#2C423F]/40'
+                            }`}
+                          >
+                            {/* Active Indicator Line */}
+                            <div className={`absolute left-0 top-0 h-full w-1 bg-[#D4AF37] transition-transform duration-300 origin-top ${isActive ? 'scale-y-100' : 'scale-y-0 group-hover:scale-y-50'}`}></div>
+                            
+                            <div className="flex justify-between items-center">
+                              <span className={`font-semibold text-lg ${isActive ? 'text-white' : 'text-[#D0D9D4]'}`}>
+                                {service.title}
+                              </span>
+                              <ChevronRight size={18} className={`transition-transform duration-300 ${isActive ? 'text-[#D4AF37] translate-x-1' : 'text-[#4A5D54] group-hover:text-[#D0D9D4]'}`} />
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </FadeInSection>
+              ))}
+            </div>
+
+            {/* Right Column: Dynamic Content Display */}
+            <div className="lg:col-span-7">
+              <FadeInSection delay={300} className="h-full">
+                <div className="glass-panel p-8 md:p-12 rounded-xl h-full min-h-[400px] flex flex-col justify-center relative overflow-hidden">
+                  
+                  {/* Decorative background element for the panel */}
+                  <div className="absolute top-0 right-0 w-64 h-64 bg-[#D4AF37]/5 rounded-full blur-3xl transform translate-x-1/2 -translate-y-1/2"></div>
+                  
+                  <div className={`transition-opacity duration-300 ease-in-out relative z-10 ${isTransitioning ? 'opacity-0' : 'opacity-100'}`}>
+                    <div className="inline-block px-4 py-1 rounded-full border border-[#C5A059]/30 text-[#C5A059] text-sm font-semibold mb-6">
+                      Detailed Overview
+                    </div>
+                    <h3 className="font-serif text-3xl md:text-4xl font-bold text-[#121514] mb-6">
+                      {activeService.title}
+                    </h3>
+                    <p className="text-xl text-[#5A534A] leading-relaxed">
+                      {activeService.description}
+                    </p>
+                    
+                    <div className="mt-12 pt-8 border-t border-[#E8E4D9]">
+                      <button className="text-[#121514] font-bold flex items-center gap-2 hover:text-[#C5A059] transition-colors group">
+                        Discuss this service <ArrowRight size={18} className="group-hover:translate-x-2 transition-transform" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </FadeInSection>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      {/* --- ENGAGEMENT PROCESS --- */}
+      <section id="process" className="py-24 bg-white relative">
+        <div className="max-w-7xl mx-auto px-6 md:px-12">
+          
+          <FadeInSection>
+            <div className="text-center max-w-3xl mx-auto mb-16">
+              <h2 className="font-serif text-4xl font-bold text-[#121514] mb-6">Transparent Engagement</h2>
+              <p className="text-lg text-[#5A534A]">
+                Our process is designed to let us understand your needs and demonstrate our value from the very first conversation.
+              </p>
+            </div>
+          </FadeInSection>
+
+          <div className="grid md:grid-cols-3 gap-8 relative">
+            {/* Connecting Line (Desktop) */}
+            <div className="hidden md:block absolute top-1/2 left-10 right-10 h-0.5 bg-gradient-to-r from-[#E8E4D9] via-[#C5A059] to-[#E8E4D9] -translate-y-1/2 z-0"></div>
+
+            {[
+              { step: '01', title: 'Get In Touch', desc: 'Fill out our online contact form or reach out directly to start the conversation.', icon: <Users size={24}/> },
+              { step: '02', title: 'Free Consultation', desc: 'Schedule a free 30-minute call to discuss your goals and core challenges.', icon: <Zap size={24}/> },
+              { step: '03', title: 'Strategic Audit', desc: 'Engage in a deep-dive consultation starting at $100/hr to map your technology roadmap.', icon: <Target size={24}/> }
+            ].map((item, idx) => (
+              <FadeInSection key={idx} delay={idx * 200} className="relative z-10">
+                <div className="bg-[#F4F1EA] p-8 rounded-xl border border-[#E8E4D9] shadow-sm hover:shadow-md transition-shadow text-center group h-full">
+                  <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-6 border-4 border-[#F4F1EA] shadow-sm text-[#2C423F] group-hover:scale-110 group-hover:text-[#C5A059] transition-all">
+                    {item.icon}
+                  </div>
+                  <div className="text-xs font-bold text-[#C5A059] mb-2 tracking-widest uppercase">Step {item.step}</div>
+                  <h3 className="font-serif text-xl font-bold text-[#121514] mb-4">{item.title}</h3>
+                  <p className="text-[#5A534A] text-sm leading-relaxed">{item.desc}</p>
+                </div>
+              </FadeInSection>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* --- FOOTER / CTA --- */}
+      <footer className="bg-[#121514] text-white pt-24 pb-12 relative overflow-hidden">
+        {/* Abstract Background for Footer */}
+        <div className="absolute bottom-0 left-0 w-full h-full overflow-hidden z-0 opacity-10 pointer-events-none">
+            <div className="absolute top-[20%] right-[10%] w-[30%] h-[50%] rounded-full bg-[#D4AF37] blur-[150px]"></div>
+        </div>
+
+        <div className="max-w-7xl mx-auto px-6 md:px-12 relative z-10 border-b border-[#2C423F] pb-16 mb-12 text-center md:text-left">
+          <div className="grid md:grid-cols-2 gap-12 items-center">
+            <div>
+              <h2 className="font-serif text-4xl md:text-5xl font-bold mb-6">Ready to fortify your digital future?</h2>
+              <p className="text-[#A2B1A8] text-lg max-w-md mx-auto md:mx-0">
+                Partner with Obsidian Citadel Protocol to transform your legacy systems into scalable, secure, and impactful assets.
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center md:justify-end">
+              <button className="bg-[#D4AF37] hover:bg-[#AA7C2A] text-[#121514] font-bold px-8 py-4 rounded-sm transition-all shadow-lg shadow-[#D4AF37]/20">
+                Schedule Free Consultation
+              </button>
+              <button className="border border-[#4A5D54] hover:border-[#D0D9D4] text-[#D0D9D4] hover:text-white px-8 py-4 rounded-sm transition-all">
+                Contact Sales
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div className="max-w-7xl mx-auto px-6 md:px-12 relative z-10 flex flex-col md:flex-row justify-between items-center text-sm text-[#7A8A81]">
+          <div className="flex items-center gap-3 mb-4 md:mb-0">
+            <img src="1 Main Logo.jpg" alt="OCP Logo small" className="h-8 w-8 rounded-full border border-[#4A5D54] object-cover" onError={(e) => {e.target.style.display='none'}} />
+            <span className="font-serif font-bold text-white tracking-wider">OBSIDIAN CITADEL PROTOCOL</span>
+          </div>
+          <p>© {new Date().getFullYear()} Obsidian Citadel Protocol. All rights reserved.</p>
+          <div className="flex gap-6 mt-4 md:mt-0">
+            <a href="#" className="hover:text-[#D4AF37] transition-colors">Privacy</a>
+            <a href="#" className="hover:text-[#D4AF37] transition-colors">Terms</a>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
